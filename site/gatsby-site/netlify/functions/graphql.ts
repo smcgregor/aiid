@@ -10,7 +10,7 @@ import * as Sentry from '@sentry/aws-serverless';
 import { HandlerContext, HandlerEvent } from '@netlify/functions';
 import { Context } from '../../server/interfaces';
 import { apiUsagePlugin } from '../../server/apiUsage';
-import { isApiAccessDenialCode } from '../../server/apiAccess';
+import { shouldReportGraphQLError } from '../../server/graphqlErrorReporting';
 import { hasApiTokenHeader } from '../../server/apiTokens';
 import { validateOrigin } from '../../server/requestOrigin';
 
@@ -37,13 +37,8 @@ const sentryPlugin: ApolloServerPlugin<Context> = {
             },
             async didEncounterErrors(requestContext: any) {
                 requestContext.errors?.forEach((error: any) => {
-                    // API access denials are the expected response to a logged-out
-                    // or blocked caller, not a fault. Reporting them would bury
-                    // real errors under the very bot traffic the gate exists to
-                    // turn away. The volume is still observable: it is counted per
-                    // account in `customData.api_usage` (SEE: server/apiUsage.ts)
-                    // and, for callers with no account, in Netlify's own logs.
-                    if (isApiAccessDenialCode(error?.extensions?.code)) {
+                    // SEE: server/graphqlErrorReporting.ts
+                    if (!shouldReportGraphQLError(error, requestContext.contextValue)) {
                         return;
                     }
 
