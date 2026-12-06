@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/react';
 import { getBuildVersion } from './buildVersion';
+import { SENTRY_IGNORED_ERRORS } from './sentryIgnoredErrors';
 
 const environment = process.env.GATSBY_SENTRY_ENVIRONMENT || 'development';
 
@@ -31,6 +32,8 @@ if (typeof window !== 'undefined' && process.env.GATSBY_SENTRY_DSN) {
     // Session Replay
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
+    // Errors from other parties' scripts running in our pages
+    ignoreErrors: SENTRY_IGNORED_ERRORS,
     // Debug mode for development
     debug: environment === 'development',
     // Before sending error, filter out some common non-critical errors
