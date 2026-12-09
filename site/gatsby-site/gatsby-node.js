@@ -36,6 +36,8 @@ const createMissingTranslationsPage = require('./page-creators/createMissingTran
 
 const { MongoClient } = require('mongodb');
 
+const { taxonomyChartCounts } = require('./src/utils/taxonomyCharts');
+
 const { getLanguages } = require('./i18n');
 
 const typeDefs = require('./typeDefs');
@@ -266,6 +268,21 @@ exports.createSchemaCustomization = ({ actions }) => {
 
 exports.createResolvers = ({ createResolvers }) => {
   const resolvers = {
+    Query: {
+      // Counts for the charts on /taxonomies, so the page gets these instead of every
+      // classification (SEE: src/utils/taxonomyCharts.js)
+      taxonomyChartCounts: {
+        type: 'JSON',
+        args: { namespace: 'String!', axes: '[String!]!' },
+        async resolve(source, { namespace, axes }, context) {
+          const { entries } = await context.nodeModel.findAll({
+            type: 'mongodbAiidprodClassifications',
+          });
+
+          return taxonomyChartCounts({ classifications: Array.from(entries), namespace, axes });
+        },
+      },
+    },
     mongodbAiidprodIncidents: {
       Alleged_deployer_of_AI_system: {
         type: '[String]',
