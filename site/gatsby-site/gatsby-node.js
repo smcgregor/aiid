@@ -34,6 +34,8 @@ const createDocPages = require('./page-creators/createDocPages');
 
 const createMissingTranslationsPage = require('./page-creators/createMissingTranslationsPage');
 
+const createIncidentsTableData = require('./page-creators/createIncidentsTableData');
+
 const { MongoClient } = require('mongodb');
 
 const { taxonomyChartCounts } = require('./src/utils/taxonomyCharts');
@@ -106,6 +108,7 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
     createEntitiesPages,
     createReportPages,
     createDocPages,
+    createIncidentsTableData,
   ]) {
     if (!(process.env.SKIP_PAGE_CREATOR || '').split(',').includes(pageCreator.name)) {
       reporter.info(`Page creation: ${pageCreator.name}`);
